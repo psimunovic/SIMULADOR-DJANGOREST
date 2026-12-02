@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRF Studio | Simulador Interactivo Django REST Framework</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        drf: {
+                            red: '#a30000',
+                            light: '#e11d48',
+                            green: '#10b981',
+                            emerald: '#059669'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para scrollbars y editor */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .code-editor {
+            tab-size: 4;
+            -moz-tab-size: 4;
+            line-height: 1.6;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.25); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+        .tip-highlight {
+            animation: pulseGlow 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- HEADER SUPERIOR Y BARRA DE PROGRESO -->
+    <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo y Título -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+                            <i class="fa-solid fa-film text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="font-bold text-lg tracking-tight text-white">DRF<span class="text-emerald-400">Studio</span></h1>
+                                <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Proyecto: cine_api</span>
+                            </div>
+                            <p class="text-xs text-slate-400">Simulador Interactivo de Django REST Framework</p>
+                        </div>
+                    </div>
+
+                    <!-- Botón Reiniciar Mobile -->
+                    <button onclick="openResetModal()" class="md:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition" title="Reiniciar Simulador">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+
+                <!-- Indicador de las 4 Fases -->
+                <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 md:pb-0" id="phases-stepper">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+
+                <!-- Controles y Estadísticas Rápidas -->
+                <div class="hidden md:flex items-center gap-3">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-850 border border-slate-800 text-xs">
+                        <span class="text-slate-400">Errores detectados:</span>
+                        <span id="header-errors-count" class="font-mono font-bold text-amber-400">0</span>
+                    </div>
+                    <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition flex items-center gap-1.5 border border-slate-700">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Reiniciar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Barra de progreso lineal -->
+        <div class="w-full bg-slate-800 h-1">
+            <div id="global-progress-bar" class="bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 h-1 transition-all duration-500" style="width: 10%"></div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL DIVIDIDO EN 2 PANELES -->
+    <main id="main-workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- PANEL IZQUIERDO: MENTOR, INSTRUCCIONES Y TIPS (5 columnas en desktop) -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- Tarjeta del Paso Actual -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="step-badge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        FASE 1 • PASO 1 DE 3
+                    </span>
+                    <span id="step-type-badge" class="text-xs font-mono text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-terminal text-emerald-400"></i> Terminal
+                    </span>
+                </div>
+
+                <h2 id="step-title" class="text-xl font-bold text-white mb-2">Cargando paso...</h2>
+                <p id="step-description" class="text-sm text-slate-300 leading-relaxed mb-4"></p>
+
+                <!-- Requisitos del paso -->
+                <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 mb-4">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-emerald-400"></i> Objetivo de este paso:
+                    </h3>
+                    <ul id="step-checklist" class="space-y-2 text-sm text-slate-300">
+                        <!-- Lista de requisitos dinámicos -->
+                    </ul>
+                </div>
+
+                <!-- Botón de Pista Extra Opcional -->
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                    <button id="btn-extra-hint" onclick="toggleExtraHint()" class="text-xs font-medium text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition py-1">
+                        <i class="fa-regular fa-compass"></i>
+                        <span>Ver pista extra de estructura</span>
+                    </button>
+                    <span class="text-[11px] text-slate-500 font-mono">Tab = 4 espacios</span>
+                </div>
+
+                <!-- Caja desplegable de Pista Extra -->
+                <div id="extra-hint-box" class="hidden mt-3 p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-800/50 text-xs text-cyan-200 leading-relaxed">
+                    <div class="font-semibold text-cyan-300 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info"></i> Guía rápida:
+                    </div>
+                    <div id="extra-hint-content" class="font-mono text-[11px] whitespace-pre-wrap text-cyan-100/90"></div>
+                </div>
+            </div>
+
+            <!-- TARJETA DINÁMICA DE TIP DEL MENTOR (Aparece ante errores) -->
+            <div id="mentor-tip-card" class="hidden bg-gradient-to-br from-amber-950/60 to-slate-900 border-2 border-amber-500/60 rounded-2xl p-5 shadow-xl tip-highlight transition-all">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                        <span class="text-xl">💡</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-bold text-amber-300 text-sm tracking-wide">Tip del Mentor Senior</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">Revisión de código</span>
+                        </div>
+                        <p id="mentor-tip-error-summary" class="text-xs font-semibold text-rose-300 mb-2"></p>
+                        <p id="mentor-tip-advice" class="text-sm text-slate-200 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETA DE ÉXITO DEL PASO (Aparece al aprobar) -->
+            <div id="step-success-card" class="hidden bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/50 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-check text-emerald-400 text-lg"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-emerald-300 text-sm mb-1">¡Excelente trabajo!</h3>
+                        <p id="step-success-message" class="text-sm text-slate-300 mb-4 leading-relaxed"></p>
+                        <button id="btn-next-step" onclick="nextStep()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
+                            <span>Continuar al siguiente paso</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explorador de Estructura del Proyecto (Visualizador vivo) -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-tree text-emerald-400"></i> Estructura del Proyecto en Vivo
+                </h3>
+                <div id="project-tree" class="font-mono text-xs text-slate-300 space-y-1 pl-1">
+                    <!-- Árbol de archivos actualizado por estado -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PANEL DERECHO: EDITOR DE CÓDIGO / TERMINAL / DRF BROWSABLE API (7 columnas en desktop) -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+
+            <!-- MODO 1: WORKSPACE DE CÓDIGO Y TERMINAL (Fases 1, 2, 3 y Paso 4.1) -->
+            <div id="code-terminal-workspace" class="flex flex-col gap-5 h-full">
+                
+                <!-- Ventana del Editor / Terminal de Entrada -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+                    <!-- Barra superior estilo macOS / VSCode -->
+                    <div class="bg-slate-850 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                            </div>
+                            <div class="h-4 w-[1px] bg-slate-700"></div>
+                            <span id="editor-filename" class="font-mono text-xs font-semibold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-terminal text-emerald-400"></i>
+                                <span>bash — proyecto_cine/</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="clearEditor()" class="text-xs text-slate-400 hover:text-slate-200 px-2 py-1 rounded hover:bg-slate-800 transition" title="Limpiar entrada">
+                                <i class="fa-solid fa-eraser"></i> Limpiar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Área de edición con números de línea simulados -->
+                    <div class="relative flex bg-slate-950 font-mono text-sm">
+                        <div id="line-numbers" class="select-none py-4 px-3 text-right text-slate-600 bg-slate-900/40 border-r border-slate-800/80 text-xs leading-[1.6] min-w-[2.75rem]">
+                            1
+                        </div>
+                        <textarea id="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                            class="code-editor w-full bg-transparent text-emerald-300 p-4 focus:outline-none resize-none min-h-[240px] text-xs sm:text-sm"
+                            placeholder="Escribe aquí tus comandos o código Python..."></textarea>
+                    </div>
+
+                    <!-- Barra de acción inferior del editor -->
+                    <div class="bg-slate-900 px-4 py-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-xs text-slate-400 flex items-center gap-2">
+                            <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 border border-slate-700 rounded text-slate-300">Ctrl + Enter</kbd>
+                            <span>para ejecutar</span>
+                        </div>
+                        <button id="btn-validate" onclick="validateCurrentStep()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-950/60 flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Ejecutar / Validar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Consola de Salida Realista -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex-1 flex flex-col min-h-[210px]">
+                    <div class="bg-slate-850 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs font-semibold text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-square-terminal text-cyan-400"></i>
+                            <span>Salida del Sistema / Traceback</span>
+                        </span>
+                        <span id="console-status" class="text-[11px] font-mono text-slate-500">Esperando ejecución...</span>
+                    </div>
+                    <div id="console-output" class="p-4 font-mono text-xs leading-relaxed overflow-y-auto flex-1 bg-[#070b12] text-slate-300 whitespace-pre-wrap">
+<span class="text-slate-500"># La salida de la terminal o del intérprete de Python aparecerá aquí.</span>
+<span class="text-emerald-500">estudiante@drf-studio</span>:<span class="text-cyan-400">~/proyecto_cine</span>$ _
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODO 2: SIMULADOR VISUAL DE DRF BROWSABLE API / POSTMAN (Paso 4.2) -->
+            <div id="drf-browsable-workspace" class="hidden flex-col gap-5">
+                
+                <!-- Cabecera estilo Django REST Framework Browsable API -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="bg-gradient-to-r from-[#8b0000] to-[#b91c1c] px-5 py-3 flex items-center justify-between border-b border-red-900">
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-bold text-white tracking-wide text-sm">Django REST framework</span>
+                            <span class="text-[11px] bg-black/30 text-red-100 px-2 py-0.5 rounded font-mono">Browsable API v3.15</span>
+                        </div>
+                        <div class="text-xs font-mono text-red-100 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>127.0.0.1:8000</span>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Endpoint y Selector de Método HTTP -->
+                    <div class="p-4 bg-slate-850 border-b border-slate-800">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <select id="http-method" onchange="onHttpMethodChange()" class="bg-slate-900 border border-slate-700 text-white font-mono text-xs font-bold rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500">
+                                <option value="POST" class="text-emerald-400">POST</option>
+                                <option value="GET" class="text-cyan-400">GET</option>
+                                <option value="PUT" class="text-amber-400">PUT</option>
+                                <option value="DELETE" class="text-rose-400">DELETE</option>
+                            </select>
+                            <div class="flex-1 flex items-center bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-xs text-slate-300">
+                                <span class="text-slate-500 select-none">http://127.0.0.1:8000</span>
+                                <input id="http-endpoint" type="text" value="/api/peliculas/" class="bg-transparent text-emerald-400 font-semibold focus:outline-none flex-1 ml-0.5">
+                            </div>
+                            <button onclick="sendSimulatedHttpRequest()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Enviar Petición</span>
+                            </button>
+                        </div>
+
+                        <!-- Checklist de pruebas HTTP requeridas en Fase 4.2 -->
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2 text-[11px]">
+                            <span class="text-slate-400 font-semibold mr-1">Pruebas CRUD requeridas:</span>
+                            <span id="crud-badge-POST" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">1. POST (201)</span>
+                            <span id="crud-badge-GET" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">2. GET (200)</span>
+                            <span id="crud-badge-PUT" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">3. PUT /1/ (200)</span>
+                            <span id="crud-badge-DELETE" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">4. DELETE /1/ (204)</span>
+                        </div>
+                    </div>
+
+                    <!-- Cuerpo de la Petición (JSON Payload) -->
+                    <div id="http-payload-container" class="p-4 border-b border-slate-800 bg-slate-900/50">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-mono font-semibold text-slate-300">Content-Type: application/json (Raw Data)</label>
+                            <div class="flex gap-2">
+                                <button onclick="fillSampleMovie('matrix')" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                                    + Cargar JSON Matrix
+                                </button>
+                                <button onclick="fillSampleMovie('inception')" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                                    + Cargar JSON Inception
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="http-json-body" rows="7" spellcheck="false" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-amber-200 focus:outline-none focus:border-emerald-500 leading-relaxed">{
+    "titulo": "Matrix",
+    "director": "Lana y Lilly Wachowski",
+    "anio_estreno": 1999,
+    "genero": "Ciencia Ficcion",
+    "sinopsis": "Un programador descubre la verdadera naturaleza de su realidad."
+}</textarea>
+                    </div>
+
+                    <!-- Respuesta del Servidor DRF -->
+                    <div class="p-4 bg-[#070b12]">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-mono font-semibold text-slate-400">Respuesta HTTP del Servidor:</span>
+                            <span id="http-response-status" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                                Sin peticiones aún
+                            </span>
+                        </div>
+                        <pre id="http-response-body" class="font-mono text-xs text-emerald-300 bg-slate-950/90 border border-slate-800/80 rounded-xl p-3.5 overflow-x-auto max-h-[230px] leading-relaxed">{
+    "mensaje": "Servidor listo en http://127.0.0.1:8000/api/peliculas/. Envía tu primera petición POST."
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Base de Datos SQLite en Memoria (Visualizador en vivo) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-database text-cyan-400"></i> Tabla SQLite: <code class="text-emerald-400">peliculas_pelicula</code>
+                        </h4>
+                        <span id="db-count" class="text-xs font-mono text-slate-400">0 registros</span>
+                    </div>
+                    <div id="db-records-view" class="text-xs font-mono text-slate-400 bg-slate-950 rounded-xl p-3 border border-slate-800/80 overflow-x-auto">
+                        Base de datos vacía. Usa POST /api/peliculas/ para insertar registros.
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- PANTALLA DE FINALIZACIÓN (Oculta hasta completar las 4 fases) -->
+    <section id="completion-screen" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-10">
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/10 to-transparent pointer-events-none"></div>
+            
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 mx-auto flex items-center justify-center shadow-xl shadow-emerald-950 mb-6">
+                <i class="fa-solid fa-trophy text-slate-950 text-4xl"></i>
+            </div>
+
+            <span class="text-xs font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                ¡Simulación Completada al 100%!
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-4 mb-3">
+                ¡Felicidades, Backend Developer!
+            </h2>
+            <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed mb-8">
+                Has construido, migrado, serializado y probado exitosamente tu primera API RESTful profesional con <strong>Django</strong> y <strong>Django REST Framework</strong> para el catálogo <code>cine_api</code>.
+            </p>
+
+            <!-- Tarjetas de Estadísticas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-2xl font-extrabold text-emerald-400 font-mono">4 / 4</div>
+                    <div class="text-xs text-slate-400 mt-1">Fases Completadas</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div id="final-attempts" class="text-2xl font-extrabold text-cyan-400 font-mono">0</div>
+                    <div class="text-xs text-slate-400 mt-1">Ejecuciones Totales</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div id="final-errors" class="text-2xl font-extrabold text-amber-400 font-mono">0</div>
+                    <div class="text-xs text-slate-400 mt-1">Errores Superados con Tips</div>
+                </div>
+            </div>
+
+            <!-- Resumen de Logros Técnicos -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-5 text-left max-w-2xl mx-auto mb-8">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Competencias Demostradas:</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-300">
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Entorno virtual y paquetes DRF</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Arquitectura Proyecto / App Django</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Modelado ORM y Migraciones SQL</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> ModelSerializer y Validaciones</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> ModelViewSet y DefaultRouter</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Pruebas CRUD HTTP (201, 200, 400, 204)</div>
+                </div>
+            </div>
+
+            <!-- Botones de Descarga y Reinicio -->
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="downloadGeneratedProject()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-950 flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-file-code"></i>
+                    <span>Descargar Código del Proyecto (.txt)</span>
+                </button>
+                <button onclick="downloadCertificate()" class="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Descargar Certificado HTML</span>
+                </button>
+                <button onclick="resetSimulatorConfirmed()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition border border-slate-700 cursor-pointer">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Practicar de nuevo
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL DE CONFIRMACIÓN DE REINICIO (Sin usar confirm() nativo) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">¿Reiniciar el simulador?</h3>
+            </div>
+            <p class="text-sm text-slate-300 mb-6 leading-relaxed">
+                Se perderá todo el progreso actual de las 4 fases, tus archivos creados y la base de datos de pruebas. Volverás al Paso 1 de la Fase 1.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+                    Cancelar
+                </button>
+                <button onclick="resetSimulatorConfirmed()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition">
+                    Sí, reiniciar todo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-900 py-4 px-4 text-center text-xs text-slate-500">
+        DRF Studio • Simulador Educativo de Django REST Framework — Listo para GitHub Pages
+    </footer>
+
+    <!-- LÓGICA COMPLETA DEL SIMULADOR -->
+    <script>
+        /**
+         * DEFINICIÓN DE LAS 4 FASES Y SUS PASOS
+         * Cada paso contiene:
+         * - id, phase, phaseTitle, stepLabel, title, type ('terminal' | 'code' | 'api')
+         * - filename, description, checklist, extraHint, placeholder, starterCode
+         * - validator(input): retorna { valid: boolean, errorSummary?: string, tip?: string, consoleOutput: string, successMsg?: string }
+         */
+        const STEPS = [
+            // ================= FASE 1 =================
+            {
+                id: '1.1',
+                phase: 1,
+                phaseTitle: 'Proyecto y Config',
+                stepLabel: 'FASE 1 • PASO 1 DE 3',
+                title: 'Entorno Virtual e Instalación de Paquetes',
+                type: 'terminal',
+                filename: 'bash — ~/proyecto_cine',
+                description: 'Todo proyecto profesional en Python inicia aislando sus dependencias. Crea un entorno virtual, actívalo e instala Django junto con Django REST Framework.',
+                checklist: [
+                    'Crear el entorno virtual llamado <code>venv</code> (<code>python -m venv venv</code>).',
+                    'Activar el entorno (<code>source venv/bin/activate</code> o <code>venv\\Scripts\\activate</code>).',
+                    'Instalar <code>django</code> y <code>djangorestframework</code> usando <code>pip install</code>.'
+                ],
+                extraHint: 'Puedes escribir los 3 comandos uno debajo del otro:\npython -m venv venv\nsource venv/bin/activate\npip install django djangorestframework',
+                placeholder: 'python -m venv venv\nsource venv/bin/activate\npip install django djangorestframework',
+                starterCode: '',
+                validator: (raw) => {
+                    const text = raw.trim();
+                    if (!text) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Terminal vacía: no se ingresaron comandos.',
+                            tip: 'Escribe los comandos en la terminal superior para crear el entorno virtual e instalar los paquetes necesarios.',
+                            consoleOutput: 'bash: no se recibió ningún comando.'
+                        };
+                    }
+                    const lower = text.toLowerCase();
+                    if (!lower.includes('venv')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta crear el entorno virtual (venv).',
+                            tip: 'Antes de instalar paquetes globalmente, crea un entorno aislado ejecutando: python -m venv venv',
+                            consoleOutput: 'WARNING: Estás intentando trabajar en el entorno global del sistema. Crea primero tu entorno virtual "venv".'
+                        };
+                    }
+                    if (!lower.includes('activate')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Creaste el entorno virtual, pero olvidaste activarlo.',
+                            tip: 'Después de crear "venv", debes activarlo usando "source venv/bin/activate" (Linux/Mac) o "venv\\Scripts\\activate" (Windows).',
+                            consoleOutput: '(system) ~/proyecto_cine$ # El entorno virtual aún no está activo.'
+                        };
+                    }
+                    if (!lower.includes('pip install')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta el gestor de paquetes pip install.',
+                            tip: 'Usa "pip install" para descargar e instalar Django y Django REST Framework dentro de tu entorno activo.',
+                            consoleOutput: '(venv) ~/proyecto_cine$ # Entorno activo, pero faltan las librerías.'
+                        };
+                    }
+                    if (!lower.includes('django')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'No se incluyó el paquete django en la instalación.',
+                            tip: 'Asegúrate de incluir "django" en tu comando pip install.',
+                            consoleOutput: 'ERROR: Falta instalar el framework base Django.'
+                        };
+                    }
+                    if (!lower.includes('djangorestframework')) {
+                        const typoHint = lower.includes('django-rest') || lower.includes('drf')
+                            ? 'El nombre oficial del paquete en PyPI es todo junto: "djangorestframework" (sin guiones).'
+                            : 'Para construir APIs RESTful necesitas instalar también el paquete "djangorestframework".';
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta instalar djangorestframework.',
+                            tip: typoHint,
+                            consoleOutput: 'Successfully installed Django-5.1\nWARNING: djangorestframework no está instalado.'
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: `(venv) estudiante@drf-studio:~/proyecto_cine$ ${text}\nCollecting django\n  Downloading Django-5.1.2-py3-none-any.whl (8.2 MB)\nCollecting djangorestframework\n  Downloading djangorestframework-3.15.2-py3-none-any.whl (1.1 MB)\nInstalling collected packages: sqlparse, asgiref, django, djangorestframework\nSuccessfully installed asgiref-3.8.1 django-5.1.2 djangorestframework-3.15.2`,
+                        successMsg: 'Entorno virtual creado, activado y dependencias instaladas correctamente.'
+                    };
+                }
+            },
+            {
+                id: '1.2',
+                phase: 1,
+                phaseTitle: 'Proyecto y Config',
+                stepLabel: 'FASE 1 • PASO 2 DE 3',
+                title: 'Crear el Proyecto "cine_api" y la App "peliculas"',
+                type: 'terminal',
+                filename: 'bash — (venv) ~/proyecto_cine',
+                description: 'En Django, un <strong>Proyecto</strong> contiene la configuración global y una <strong>App</strong> encapsula una funcionalidad específica. Crea el proyecto <code>cine_api</code> y dentro de él la app <code>peliculas</code>.',
+                checklist: [
+                    'Crear el proyecto Django llamado <code>cine_api</code> usando <code>django-admin startproject cine_api</code>.',
+                    'Entrar a la carpeta <code>cd cine_api</code>.',
+                    'Crear la aplicación <code>peliculas</code> con <code>python manage.py startapp peliculas</code>.'
+                ],
+                extraHint: 'Secuencia estándar en Django:\ndjango-admin startproject cine_api\ncd cine_api\npython manage.py startapp peliculas',
+                placeholder: 'django-admin startproject cine_api\ncd cine_api\npython manage.py startapp peliculas',
+                starterCode: '',
+                validator: (raw) => {
+                    const lower = raw.trim().toLowerCase();
+                    if (!lower.includes('startproject')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'No se encontró el comando startproject.',
+                            tip: 'Usa la utilidad de línea de comandos "django-admin startproject <nombre_proyecto>" para generar la estructura base.',
+                            consoleOutput: 'bash: comando no reconocido para iniciar proyecto Django.'
+                        };
+                    }
+                    if (!lower.includes('cine_api')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'El nombre del proyecto debe ser "cine_api".',
+                            tip: 'Verifica que el proyecto se llame exactamente "cine_api" como solicita la arquitectura.',
+                            consoleOutput: 'Error de validación: El proyecto creado no coincide con "cine_api".'
+                        };
+                    }
+                    if (!lower.includes('startapp')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta crear la aplicación interna con startapp.',
+                            tip: 'Después de crear el proyecto y entrar a su carpeta, ejecuta "python manage.py startapp peliculas".',
+                            consoleOutput: '(venv) ~/proyecto_cine/cine_api$ # Proyecto creado, pero aún no existe ninguna app.'
+                        };
+                    }
+                    if (!lower.includes('peliculas')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'El nombre de la aplicación debe ser "peliculas".',
+                            tip: 'Asegúrate de nombrar la app en plural y minúsculas: "peliculas".',
+                            consoleOutput: 'CommandError: El nombre de la app no coincide con "peliculas".'
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: `(venv) estudiante@drf-studio:~/proyecto_cine$ django-admin startproject cine_api\n(venv) estudiante@drf-studio:~/proyecto_cine$ cd cine_api\n(venv) estudiante@drf-studio:~/proyecto_cine/cine_api$ python manage.py startapp peliculas\n# Estructura generada: manage.py, cine_api/settings.py, peliculas/models.py`,
+                        successMsg: 'Proyecto "cine_api" y aplicación "peliculas" creados con éxito.'
+                    };
+                }
+            },
+            {
+                id: '1.3',
+                phase: 1,
+                phaseTitle: 'Proyecto y Config',
+                stepLabel: 'FASE 1 • PASO 3 DE 3',
+                title: 'Registrar App y DRF en settings.py',
+                type: 'code',
+                filename: 'cine_api/settings.py',
+                description: 'Django no reconoce automáticamente las aplicaciones nuevas ni las librerías de terceros. Registra tanto <code>rest_framework</code> como tu app <code>peliculas</code> dentro de la lista <code>INSTALLED_APPS</code>.',
+                checklist: [
+                    'Agregar <code>\'rest_framework\',</code> a <code>INSTALLED_APPS</code>.',
+                    'Agregar <code>\'peliculas\',</code> a <code>INSTALLED_APPS</code>.',
+                    'Respetar las comillas y comas de la lista en Python.'
+                ],
+                extraHint: "INSTALLED_APPS = [\n    ...\n    'rest_framework',\n    'peliculas',\n]",
+                placeholder: '',
+                starterCode: `INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    # Agrega aquí Django REST Framework y tu app de películas:
+    
+]`,
+                validator: (raw) => {
+                    if (!raw.includes('INSTALLED_APPS')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Se eliminó la variable INSTALLED_APPS.',
+                            tip: 'Mantén la lista INSTALLED_APPS = [ ... ] intacta y agrega los nuevos elementos dentro de los corchetes.',
+                            consoleOutput: 'ImproperlyConfigured: Requested setting INSTALLED_APPS, but settings are not configured.'
+                        };
+                    }
+                    const hasDRF = /['"]rest_framework['"]/.test(raw);
+                    const hasPeliculas = /['"]peliculas['"]/.test(raw);
+
+                    if (!hasDRF) {
+                        const wrongName = raw.includes('djangorestframework');
+                        return {
+                            valid: false,
+                            errorSummary: wrongName ? 'Nombre de módulo incorrecto: usaste "djangorestframework".' : 'Falta registrar "rest_framework" en INSTALLED_APPS.',
+                            tip: wrongName
+                                ? 'Aunque el paquete pip se llama "djangorestframework", en INSTALLED_APPS se registra como \'rest_framework\'.'
+                                : 'Agrega \'rest_framework\', dentro de la lista INSTALLED_APPS para habilitar los serializadores y la interfaz web de DRF.',
+                            consoleOutput: "ModuleNotFoundError: No module named 'djangorestframework' (o DRF no cargado en plantillas)."
+                        };
+                    }
+                    if (!hasPeliculas) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta registrar la app "peliculas" en INSTALLED_APPS.',
+                            tip: 'Sin registrar \'peliculas\', Django ignorará los modelos de esa carpeta al ejecutar makemigrations.',
+                            consoleOutput: "LookupError: No installed app with label 'peliculas'."
+                        };
+                    }
+                    // Verificar comas faltantes entre strings adyacentes
+                    const missingComma = /['"][a-zA-Z0-9_.]+['"]\s*\n\s*['"][a-zA-Z0-9_.]+['"]/.test(raw);
+                    if (missingComma) {
+                        return {
+                            valid: false,
+                            errorSummary: 'SyntaxError: Falta una coma (,) entre elementos de la lista.',
+                            tip: 'En Python, cada elemento dentro de una lista [ ... ] debe ir separado por una coma al final de la línea.',
+                            consoleOutput: 'File "cine_api/settings.py", line 10\nSyntaxError: invalid syntax. Perhaps you forgot a comma?'
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: 'System check identified no issues (0 silenced).\n[OK] Configuración de cine_api/settings.py validada.',
+                        successMsg: '¡Fase 1 completada! Tu entorno y configuración base están listos para modelar datos.'
+                    };
+                }
+            },
+
+            // ================= FASE 2 =================
+            {
+                id: '2.1',
+                phase: 2,
+                phaseTitle: 'Modelo y Migraciones',
+                stepLabel: 'FASE 2 • PASO 1 DE 2',
+                title: 'Definir el Modelo Pelicula en models.py',
+                type: 'code',
+                filename: 'peliculas/models.py',
+                description: 'Crea la clase <code>Pelicula</code> heredando de <code>models.Model</code>. Este modelo representará la tabla en nuestra base de datos.',
+                checklist: [
+                    'Clase <code>class Pelicula(models.Model):</code> correctamente indentada.',
+                    '<code>titulo</code> como <code>models.CharField(max_length=150)</code>.',
+                    '<code>director</code> como <code>models.CharField(max_length=100)</code>.',
+                    '<code>anio_estreno</code> como <code>models.IntegerField()</code>.',
+                    '<code>genero</code> como <code>models.CharField(max_length=50)</code>.',
+                    '<code>sinopsis</code> como <code>models.TextField()</code>.'
+                ],
+                extraHint: 'class Pelicula(models.Model):\n    titulo = models.CharField(max_length=150)\n    director = models.CharField(max_length=100)\n    anio_estreno = models.IntegerField()\n    genero = models.CharField(max_length=50)\n    sinopsis = models.TextField()',
+                placeholder: '',
+                starterCode: `from django.db import models
+
+# Define aquí el modelo Pelicula:
+`,
+                validator: (raw) => {
+                    if (!raw.includes('from django.db import models')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta importar models desde django.db.',
+                            tip: 'Mantén la línea superior "from django.db import models" para acceder a los tipos de campo.',
+                            consoleOutput: "NameError: name 'models' is not defined"
+                        };
+                    }
+                    if (!/class\s+Pelicula\s*\(\s*models\.Model\s*\)\s*:/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Definición de clase Pelicula incorrecta o ausente.',
+                            tip: 'Asegúrate de escribir exactamente: class Pelicula(models.Model): (con P mayúscula y dos puntos al final).',
+                            consoleOutput: 'SyntaxError o clase Pelicula(models.Model) no encontrada en peliculas/models.py'
+                        };
+                    }
+                    const requiredFields = [
+                        { name: 'titulo', type: 'CharField' },
+                        { name: 'director', type: 'CharField' },
+                        { name: 'anio_estreno', type: 'IntegerField' },
+                        { name: 'genero', type: 'CharField' },
+                        { name: 'sinopsis', type: 'TextField' }
+                    ];
+                    for (const f of requiredFields) {
+                        const fieldRegex = new RegExp(`^\\s+${f.name}\\s*=\\s*models\\.${f.type}`, 'm');
+                        if (!fieldRegex.test(raw)) {
+                            const existsWithoutIndent = new RegExp(`^${f.name}\\s*=`, 'm').test(raw);
+                            if (existsWithoutIndent) {
+                                return {
+                                    valid: false,
+                                    errorSummary: `IndentationError en el campo "${f.name}".`,
+                                    tip: `En Python, todos los atributos de la clase Pelicula deben tener sangría (4 espacios) dentro de "class Pelicula(models.Model):".`,
+                                    consoleOutput: `File "peliculas/models.py"\n    ${f.name} = ...\nIndentationError: expected an indented block`
+                                };
+                            }
+                            return {
+                                valid: false,
+                                errorSummary: `Falta o es incorrecto el campo "${f.name}" (se espera models.${f.type}).`,
+                                tip: `Verifica que "${f.name}" esté definido dentro de Pelicula usando "models.${f.type}(...)".`,
+                                consoleOutput: `FieldError: El modelo Pelicula no tiene configurado el campo '${f.name}' como ${f.type}.`
+                            };
+                        }
+                    }
+                    // Verificar que todos los CharField tengan max_length
+                    const charLines = raw.split('\n').filter(l => l.includes('models.CharField'));
+                    for (const line of charLines) {
+                        if (!line.includes('max_length')) {
+                            return {
+                                valid: false,
+                                errorSummary: 'SystemCheckError: CharField sin argumento max_length.',
+                                tip: 'En Django, todo models.CharField() exige obligatoriamente el parámetro max_length (ej. max_length=150).',
+                                consoleOutput: 'ERRORS:\npeliculas.Pelicula: (fields.E120) CharFields must define a \'max_length\' attribute.'
+                            };
+                        }
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: 'System check identified no issues (0 silenced).\n[OK] Modelo Pelicula(models.Model) compilado sin errores.',
+                        successMsg: 'Modelo Pelicula definido perfectamente con sus 5 atributos.'
+                    };
+                }
+            },
+            {
+                id: '2.2',
+                phase: 2,
+                phaseTitle: 'Modelo y Migraciones',
+                stepLabel: 'FASE 2 • PASO 2 DE 2',
+                title: 'Generar y Aplicar Migraciones',
+                type: 'terminal',
+                filename: 'bash — (venv) ~/proyecto_cine/cine_api',
+                description: 'Ahora que el modelo existe en Python, debemos traducirlo a tablas reales en la base de datos SQLite mediante el sistema de migraciones de Django.',
+                checklist: [
+                    'Crear el archivo de migración con <code>python manage.py makemigrations</code>.',
+                    'Aplicar la migración a la base de datos con <code>python manage.py migrate</code>.'
+                ],
+                extraHint: 'Ejecuta ambos comandos en orden:\npython manage.py makemigrations\npython manage.py migrate',
+                placeholder: 'python manage.py makemigrations\npython manage.py migrate',
+                starterCode: '',
+                validator: (raw) => {
+                    const lower = raw.trim().toLowerCase();
+                    if (!lower.includes('makemigrations')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta generar las migraciones (makemigrations).',
+                            tip: 'Primero debes detectar los cambios en models.py ejecutando: python manage.py makemigrations',
+                            consoleOutput: 'No se detectaron archivos de migración nuevos en peliculas/migrations/.'
+                        };
+                    }
+                    if (!lower.includes('migrate')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Generaste las migraciones, pero falta aplicarlas con migrate.',
+                            tip: 'makemigrations solo crea el plano; para crear la tabla en SQLite debes ejecutar: python manage.py migrate',
+                            consoleOutput: "Migrations for 'peliculas':\n  peliculas/migrations/0001_initial.py\n    - Create model Pelicula\nWARNING: You have 1 unapplied migration(s). Run 'python manage.py migrate' to apply them."
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: `(venv) estudiante@drf-studio:~/proyecto_cine/cine_api$ python manage.py makemigrations\nMigrations for 'peliculas':\n  peliculas/migrations/0001_initial.py\n    - Create model Pelicula\n(venv) estudiante@drf-studio:~/proyecto_cine/cine_api$ python manage.py migrate\nOperations to perform:\n  Apply all migrations: admin, auth, contenttypes, peliculas, sessions\nRunning migrations:\n  Applying peliculas.0001_initial... OK`,
+                        successMsg: '¡Fase 2 completada! La tabla peliculas_pelicula ya existe en la base de datos.'
+                    };
+                }
+            },
+
+            // ================= FASE 3 =================
+            {
+                id: '3.1',
+                phase: 3,
+                phaseTitle: 'Serializers y Rutas',
+                stepLabel: 'FASE 3 • PASO 1 DE 3',
+                title: 'Crear PeliculaSerializer en serializers.py',
+                type: 'code',
+                filename: 'peliculas/serializers.py',
+                description: 'Los serializadores convierten instancias complejas de modelos Django en formato <strong>JSON</strong> (y viceversa, validando datos entrantes). Crea <code>PeliculaSerializer</code> usando <code>ModelSerializer</code>.',
+                checklist: [
+                    'Importar <code>serializers</code> desde <code>rest_framework</code> y <code>Pelicula</code> desde <code>.models</code>.',
+                    'Definir <code>class PeliculaSerializer(serializers.ModelSerializer):</code>.',
+                    'Incluir la clase interna <code>class Meta:</code> con <code>model = Pelicula</code> y <code>fields = \'__all__\'</code>.'
+                ],
+                extraHint: 'from rest_framework import serializers\nfrom .models import Pelicula\n\nclass PeliculaSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Pelicula\n        fields = \'__all__\'',
+                placeholder: '',
+                starterCode: `from rest_framework import serializers
+from .models import Pelicula
+
+# Crea aquí PeliculaSerializer:
+`,
+                validator: (raw) => {
+                    if (!raw.includes('serializers')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta importar serializers desde rest_framework.',
+                            tip: 'Asegúrate de tener "from rest_framework import serializers" al inicio del archivo.',
+                            consoleOutput: "NameError: name 'serializers' is not defined"
+                        };
+                    }
+                    if (!/class\s+PeliculaSerializer\s*\(\s*serializers\.ModelSerializer\s*\)\s*:/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Clase PeliculaSerializer no encontrada o herencia incorrecta.',
+                            tip: 'Define la clase heredando de ModelSerializer: class PeliculaSerializer(serializers.ModelSerializer):',
+                            consoleOutput: 'ImportError: cannot import name \'PeliculaSerializer\' from \'peliculas.serializers\''
+                        };
+                    }
+                    if (!/class\s+Meta\s*:/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta la clase interna Meta dentro de PeliculaSerializer.',
+                            tip: 'ModelSerializer necesita una subclase indentada "class Meta:" donde le indicas qué modelo y qué campos serializar.',
+                            consoleOutput: 'AssertionError: Class PeliculaSerializer missing "Meta" attribute'
+                        };
+                    }
+                    if (!/model\s*=\s*Pelicula/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'No se asignó model = Pelicula dentro de Meta.',
+                            tip: 'Dentro de class Meta:, especifica el modelo con: model = Pelicula',
+                            consoleOutput: 'AssertionError: Class PeliculaSerializer missing "Meta.model" attribute'
+                        };
+                    }
+                    if (!/fields\s*=/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta definir el atributo fields en Meta.',
+                            tip: 'Indica los campos a exponer en el JSON usando: fields = \'__all__\' (o una lista de campos).',
+                            consoleOutput: 'AssertionError: Creating a ModelSerializer without either the \'fields\' attribute or the \'exclude\' attribute has been deprecated.'
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: '[OK] peliculas/serializers.py cargado correctamente.\nCampos serializados: id, titulo, director, anio_estreno, genero, sinopsis.',
+                        successMsg: 'Serializador listo para transformar objetos Pelicula a JSON.'
+                    };
+                }
+            },
+            {
+                id: '3.2',
+                phase: 3,
+                phaseTitle: 'Serializers y Rutas',
+                stepLabel: 'FASE 3 • PASO 2 DE 3',
+                title: 'Crear PeliculaViewSet en views.py',
+                type: 'code',
+                filename: 'peliculas/views.py',
+                description: 'Con <code>viewsets.ModelViewSet</code>, DRF nos provee automáticamente toda la lógica CRUD (Listar, Crear, Obtener detalle, Actualizar y Eliminar) en unas pocas líneas.',
+                checklist: [
+                    'Importar <code>viewsets</code> desde <code>rest_framework</code>, <code>Pelicula</code> y <code>PeliculaSerializer</code>.',
+                    'Definir <code>class PeliculaViewSet(viewsets.ModelViewSet):</code>.',
+                    'Definir <code>queryset = Pelicula.objects.all()</code>.',
+                    'Definir <code>serializer_class = PeliculaSerializer</code>.'
+                ],
+                extraHint: 'class PeliculaViewSet(viewsets.ModelViewSet):\n    queryset = Pelicula.objects.all()\n    serializer_class = PeliculaSerializer',
+                placeholder: '',
+                starterCode: `from rest_framework import viewsets
+from .models import Pelicula
+from .serializers import PeliculaSerializer
+
+# Define aquí PeliculaViewSet:
+`,
+                validator: (raw) => {
+                    if (!/class\s+PeliculaViewSet\s*\(\s*viewsets\.ModelViewSet\s*\)\s*:/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'No se encontró PeliculaViewSet heredando de viewsets.ModelViewSet.',
+                            tip: 'Escribe: class PeliculaViewSet(viewsets.ModelViewSet):',
+                            consoleOutput: "AttributeError: module 'peliculas.views' has no attribute 'PeliculaViewSet'"
+                        };
+                    }
+                    if (!/queryset\s*=\s*Pelicula\.objects\.all\(\)/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta o es incorrecto el atributo queryset.',
+                            tip: 'El ViewSet necesita saber qué colección de registros consultar. Agrega: queryset = Pelicula.objects.all()',
+                            consoleOutput: "AssertionError: 'PeliculaViewSet' should either include a `queryset` attribute, or override the `get_queryset()` method."
+                        };
+                    }
+                    if (!/serializer_class\s*=\s*PeliculaSerializer/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta asignar serializer_class = PeliculaSerializer.',
+                            tip: 'Conecta la vista con su serializador agregando: serializer_class = PeliculaSerializer',
+                            consoleOutput: "AssertionError: 'PeliculaViewSet' should either include a `serializer_class` attribute."
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: '[OK] PeliculaViewSet configurado con acciones list, create, retrieve, update, partial_update y destroy.',
+                        successMsg: 'Vista basada en ModelViewSet creada correctamente.'
+                    };
+                }
+            },
+            {
+                id: '3.3',
+                phase: 3,
+                phaseTitle: 'Serializers y Rutas',
+                stepLabel: 'FASE 3 • PASO 3 DE 3',
+                title: 'Configurar DefaultRouter en urls.py',
+                type: 'code',
+                filename: 'cine_api/urls.py',
+                description: 'Usa <code>DefaultRouter</code> de DRF para generar automáticamente las rutas RESTful y exponer el endpoint <code>/api/peliculas/</code>.',
+                checklist: [
+                    'Instanciar <code>router = DefaultRouter()</code>.',
+                    'Registrar el ViewSet: <code>router.register(r\'peliculas\', PeliculaViewSet)</code>.',
+                    'Incluir las rutas del router bajo el prefijo <code>\'api/\'</code> usando <code>include(router.urls)</code>.'
+                ],
+                extraHint: "router = DefaultRouter()\nrouter.register(r'peliculas', PeliculaViewSet)\n\nurlpatterns = [\n    path('admin/', admin.site.urls),\n    path('api/', include(router.urls)),\n]",
+                placeholder: '',
+                starterCode: `from django.contrib import admin
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from peliculas.views import PeliculaViewSet
+
+# Configura el router y urlpatterns:
+`,
+                validator: (raw) => {
+                    if (!/DefaultRouter\(\)/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'No se instanció DefaultRouter().',
+                            tip: 'Crea una instancia del enrutador de DRF con: router = DefaultRouter()',
+                            consoleOutput: "NameError: name 'router' is not defined"
+                        };
+                    }
+                    if (!/router\.register\(\s*r?['"]peliculas['"]\s*,\s*PeliculaViewSet/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'No se registró PeliculaViewSet bajo el prefijo "peliculas".',
+                            tip: 'Usa router.register(r\'peliculas\', PeliculaViewSet) para generar las URLs del recurso.',
+                            consoleOutput: '404 Not Found: El router no tiene rutas registradas para /peliculas/.'
+                        };
+                    }
+                    if (!/path\(\s*['"]api\/['"]\s*,\s*include\(\s*router\.urls\s*\)\s*\)/.test(raw)) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Falta incluir router.urls bajo la ruta "api/" en urlpatterns.',
+                            tip: 'Dentro de urlpatterns = [ ... ], agrega: path(\'api/\', include(router.urls)), para que la URL final sea /api/peliculas/.',
+                            consoleOutput: 'Page not found (404): Request URL: http://127.0.0.1:8000/api/peliculas/'
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: '[OK] Rutas generadas:\n  -> /api/peliculas/ [name=\'pelicula-list\']\n  -> /api/peliculas/<pk>/ [name=\'pelicula-detail\']',
+                        successMsg: '¡Fase 3 completada! Toda la arquitectura de tu API REST está conectada.'
+                    };
+                }
+            },
+
+            // ================= FASE 4 =================
+            {
+                id: '4.1',
+                phase: 4,
+                phaseTitle: 'Pruebas API REST',
+                stepLabel: 'FASE 4 • PASO 1 DE 2',
+                title: 'Levantar el Servidor de Desarrollo',
+                type: 'terminal',
+                filename: 'bash — (venv) ~/proyecto_cine/cine_api',
+                description: '¡Hora de encender motores! Inicia el servidor local de Django para habilitar la <strong>Django REST Framework Browsable API</strong> y probar los endpoints en vivo.',
+                checklist: [
+                    'Ejecutar el comando <code>python manage.py runserver</code>.'
+                ],
+                extraHint: 'Comando para arrancar el servidor local en el puerto 8000:\npython manage.py runserver',
+                placeholder: 'python manage.py runserver',
+                starterCode: '',
+                validator: (raw) => {
+                    const lower = raw.trim().toLowerCase();
+                    if (!lower.includes('runserver')) {
+                        return {
+                            valid: false,
+                            errorSummary: 'Comando incorrecto para iniciar el servidor.',
+                            tip: 'Utiliza manage.py con el subcomando "runserver": python manage.py runserver',
+                            consoleOutput: `bash: ${raw.trim()}: comando no válido para iniciar el servidor web.`
+                        };
+                    }
+                    return {
+                        valid: true,
+                        consoleOutput: `(venv) estudiante@drf-studio:~/proyecto_cine/cine_api$ python manage.py runserver\nWatching for file changes with StatReloader\nPerforming system checks...\n\nSystem check identified no issues (0 silenced).\nDjango version 5.1.2, using settings 'cine_api.settings'\nStarting development server at http://127.0.0.1:8000/\nQuit the server with CONTROL-C.`,
+                        successMsg: '¡Servidor corriendo en http://127.0.0.1:8000/! Haz clic en continuar para abrir la interfaz de pruebas DRF.'
+                    };
+                }
+            },
+            {
+                id: '4.2',
+                phase: 4,
+                phaseTitle: 'Pruebas API REST',
+                stepLabel: 'FASE 4 • PASO 2 DE 2',
+                title: 'Pruebas CRUD en Django REST Framework',
+                type: 'api',
+                filename: 'http://127.0.0.1:8000/api/peliculas/',
+                description: 'Usa el cliente HTTP interactivo a la derecha para probar el ciclo de vida completo de tu API sobre <code>/api/peliculas/</code>.',
+                checklist: [
+                    '<strong>POST</strong> a <code>/api/peliculas/</code> para crear una película (HTTP 201 Created).',
+                    '<strong>GET</strong> a <code>/api/peliculas/</code> para listar el catálogo (HTTP 200 OK).',
+                    '<strong>PUT</strong> a <code>/api/peliculas/1/</code> para actualizar la película con ID 1 (HTTP 200 OK).',
+                    '<strong>DELETE</strong> a <code>/api/peliculas/1/</code> para eliminar la película con ID 1 (HTTP 204 No Content).'
+                ],
+                extraHint: '1. Con POST ya cargado, presiona "Enviar Petición".\n2. Cambia el selector a GET y presiona "Enviar Petición".\n3. Cambia a PUT, edita la URL a /api/peliculas/1/ y envía.\n4. Cambia a DELETE en /api/peliculas/1/ y envía.',
+                placeholder: '',
+                starterCode: '',
+                validator: () => ({ valid: true, consoleOutput: '' })
+            }
+        ];
+
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        let state = {
+            currentStepIndex: 0,
+            completedSteps: [],
+            attemptsCount: 0,
+            errorsCount: 0,
+            dbMovies: [],
+            nextMovieId: 1,
+            crudTested: {
+                POST: false,
+                GET: false,
+                PUT: false,
+                DELETE: false
+            }
+        };
+
+        // INICIALIZACIÓN AL CARGAR EL DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            setupEditorListeners();
+            renderAll();
+        });
+
+        function loadStateFromStorage() {
+            try {
+                const saved = localStorage.getItem('drf_studio_state_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('No se pudo cargar estado previo:', e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem('drf_studio_state_v1', JSON.stringify(state));
+            } catch (e) {
+                console.warn('No se pudo guardar estado:', e);
+            }
+        }
+
+        // CONFIGURAR ATAJOS Y NÚMEROS DE LÍNEA DEL EDITOR
+        function setupEditorListeners() {
+            const textarea = document.getElementById('code-input');
+            textarea.addEventListener('input', updateLineNumbers);
+            textarea.addEventListener('scroll', () => {
+                document.getElementById('line-numbers').scrollTop = textarea.scrollTop;
+            });
+            textarea.addEventListener('keydown', (e) => {
+                // Soporte para tecla Tab (4 espacios)
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = textarea.selectionStart;
+                    const end = textarea.selectionEnd;
+                    textarea.value = textarea.value.substring(0, start) + '    ' + textarea.value.substring(end);
+                    textarea.selectionStart = textarea.selectionEnd = start + 4;
+                    updateLineNumbers();
+                }
+                // Soporte Ctrl+Enter para validar
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    validateCurrentStep();
+                }
+            });
+        }
+
+        function updateLineNumbers() {
+            const textarea = document.getElementById('code-input');
+            const lines = textarea.value.split('\n').length;
+            const lineNumbersEl = document.getElementById('line-numbers');
+            lineNumbersEl.innerHTML = Array.from({ length: Math.max(lines, 10) }, (_, i) => i + 1).join('<br>');
+        }
+
+        // RENDERIZADO PRINCIPAL DE LA INTERFAZ
+        function renderAll() {
+            renderStepper();
+            renderProjectTree();
+            document.getElementById('header-errors-count').textContent = state.errorsCount;
+
+            // Calcular progreso global
+            const totalSteps = STEPS.length;
+            const progressPct = Math.min(100, Math.round(((state.completedSteps.length) / totalSteps) * 100));
+            document.getElementById('global-progress-bar').style.width = `${Math.max(8, progressPct)}%`;
+
+            // Verificar si ya terminó todo
+            if (state.completedSteps.length >= totalSteps) {
+                showCompletionScreen();
+                return;
+            } else {
+                document.getElementById('completion-screen').classList.add('hidden');
+                document.getElementById('main-workspace').classList.remove('hidden');
+            }
+
+            const step = STEPS[state.currentStepIndex];
+
+            // Actualizar panel izquierdo
+            document.getElementById('step-badge').textContent = step.stepLabel;
+            document.getElementById('step-title').textContent = step.title;
+            document.getElementById('step-description').innerHTML = step.description;
+
+            const typeBadge = document.getElementById('step-type-badge');
+            if (step.type === 'terminal') {
+                typeBadge.innerHTML = '<i class="fa-solid fa-terminal text-emerald-400"></i> Terminal';
+            } else if (step.type === 'code') {
+                typeBadge.innerHTML = '<i class="fa-brands fa-python text-cyan-400"></i> Editor Python';
+            } else {
+                typeBadge.innerHTML = '<i class="fa-solid fa-globe text-rose-400"></i> Cliente HTTP DRF';
+            }
+
+            // Checklist
+            const checklistEl = document.getElementById('step-checklist');
+            checklistEl.innerHTML = step.checklist.map(item => `
+                <li class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-angle-right text-emerald-400 mt-1 text-xs"></i>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            // Pista extra
+            document.getElementById('extra-hint-box').classList.add('hidden');
+            document.getElementById('extra-hint-content').textContent = step.extraHint;
+
+            // Ocultar tarjetas de feedback previas al cambiar de paso
+            document.getElementById('mentor-tip-card').classList.add('hidden');
+
+            const isAlreadyCompleted = state.completedSteps.includes(step.id);
+            if (isAlreadyCompleted) {
+                document.getElementById('step-success-card').classList.remove('hidden');
+                document.getElementById('step-success-message').textContent = 'Ya completaste este paso. Puedes avanzar cuando quieras.';
+            } else {
+                document.getElementById('step-success-card').classList.add('hidden');
+            }
+
+            // Alternar entre Workspace de Código/Terminal vs Simulador DRF Browsable API
+            if (step.type === 'api') {
+                document.getElementById('code-terminal-workspace').classList.add('hidden');
+                document.getElementById('drf-browsable-workspace').classList.remove('hidden');
+                document.getElementById('drf-browsable-workspace').classList.add('flex');
+                renderCrudBadges();
+                renderDbView();
+            } else {
+                document.getElementById('drf-browsable-workspace').classList.add('hidden');
+                document.getElementById('drf-browsable-workspace').classList.remove('flex');
+                document.getElementById('code-terminal-workspace').classList.remove('hidden');
+
+                // Configurar editor
+                const iconClass = step.type === 'terminal' ? 'fa-terminal text-emerald-400' : 'fa-file-code text-cyan-400';
+                document.getElementById('editor-filename').innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${step.filename}</span>`;
+
+                const codeInput = document.getElementById('code-input');
+                codeInput.value = step.starterCode || '';
+                codeInput.placeholder = step.placeholder || '';
+                updateLineNumbers();
+
+                // Resetear consola
+                document.getElementById('console-status').textContent = 'Listo para validar';
+                document.getElementById('console-status').className = 'text-[11px] font-mono text-slate-400';
+                document.getElementById('console-output').innerHTML = `<span class="text-slate-500"># Escribe tu solución arriba y presiona "Ejecutar / Validar".</span>`;
+            }
+        }
+
+        // RENDERIZAR STEPPER DE LAS 4 FASES
+        function renderStepper() {
+            const phases = [
+                { num: 1, label: '1. Proyecto y App' },
+                { num: 2, label: '2. Modelo y SQL' },
+                { num: 3, label: '3. Serializers y URLs' },
+                { num: 4, label: '4. Pruebas DRF' }
+            ];
+            const currentPhase = STEPS[Math.min(state.currentStepIndex, STEPS.length - 1)].phase;
+            const allDone = state.completedSteps.length >= STEPS.length;
+
+            const container = document.getElementById('phases-stepper');
+            container.innerHTML = phases.map(p => {
+                const phaseSteps = STEPS.filter(s => s.phase === p.num);
+                const isPhaseCompleted = phaseSteps.every(s => state.completedSteps.includes(s.id));
+                const isActive = !allDone && currentPhase === p.num;
+
+                let styleClass = 'bg-slate-850 text-slate-500 border-slate-800';
+                let icon = `<span class="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold">${p.num}</span>`;
+
+                if (isPhaseCompleted) {
+                    styleClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+                    icon = `<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>`;
+                } else if (isActive) {
+                    styleClass = 'bg-cyan-500/15 text-cyan-300 border-cyan-500/50 shadow-sm';
+                    icon = `<span class="w-4 h-4 rounded-full bg-cyan-500 text-slate-950 text-[10px] flex items-center justify-center font-extrabold">${p.num}</span>`;
+                }
+
+                return `
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition ${styleClass}">
+                        ${icon}
+                        <span>${p.label}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // RENDERIZAR ÁRBOL DE ARCHIVOS DINÁMICO
+        function renderProjectTree() {
+            const done = new Set(state.completedSteps);
+            const hasProject = done.has('1.2');
+            const hasModels = done.has('2.1');
+            const hasMigrations = done.has('2.2');
+            const hasSerializers = done.has('3.1');
+            const hasViews = done.has('3.2');
+            const hasUrls = done.has('3.3');
+
+            let html = `<div class="text-slate-400"><i class="fa-regular fa-folder-open text-amber-400 mr-1.5"></i>proyecto_cine/</div>`;
+            if (done.has('1.1')) {
+                html += `<div class="pl-4 text-slate-500"><i class="fa-solid fa-folder text-slate-600 mr-1.5"></i>venv/ <span class="text-[10px] text-emerald-500">(activo)</span></div>`;
+            }
+            if (hasProject) {
+                html += `
+                    <div class="pl-4 text-slate-300"><i class="fa-regular fa-folder-open text-amber-400 mr-1.5"></i>cine_api/</div>
+                    <div class="pl-8 text-slate-400"><i class="fa-brands fa-python text-cyan-400 mr-1.5"></i>manage.py</div>
+                    <div class="pl-8 text-slate-300"><i class="fa-regular fa-folder-open text-amber-400 mr-1.5"></i>cine_api/</div>
+                    <div class="pl-12 ${done.has('1.3') ? 'text-emerald-300' : 'text-slate-400'}"><i class="fa-brands fa-python mr-1.5"></i>settings.py ${done.has('1.3') ? '✓' : ''}</div>
+                    <div class="pl-12 ${hasUrls ? 'text-emerald-300' : 'text-slate-400'}"><i class="fa-brands fa-python mr-1.5"></i>urls.py ${hasUrls ? '✓' : ''}</div>
+                    <div class="pl-8 text-slate-300"><i class="fa-regular fa-folder-open text-amber-400 mr-1.5"></i>peliculas/</div>
+                    <div class="pl-12 ${hasModels ? 'text-emerald-300' : 'text-slate-400'}"><i class="fa-brands fa-python mr-1.5"></i>models.py ${hasModels ? '✓' : ''}</div>
+                    ${hasSerializers ? `<div class="pl-12 text-emerald-300"><i class="fa-brands fa-python mr-1.5"></i>serializers.py ✓</div>` : ''}
+                    <div class="pl-12 ${hasViews ? 'text-emerald-300' : 'text-slate-400'}"><i class="fa-brands fa-python mr-1.5"></i>views.py ${hasViews ? '✓' : ''}</div>
+                    ${hasMigrations ? `<div class="pl-8 text-cyan-300"><i class="fa-solid fa-database mr-1.5"></i>db.sqlite3 ✓</div>` : ''}
+                `;
+            }
+            document.getElementById('project-tree').innerHTML = html;
+        }
+
+        // VALIDAR PASO ACTUAL (FASES 1 A 4.1)
+        function validateCurrentStep() {
+            const step = STEPS[state.currentStepIndex];
+            if (!step || step.type === 'api') return;
+
+            const userInput = document.getElementById('code-input').value;
+            state.attemptsCount++;
+
+            const result = step.validator(userInput);
+            const consoleEl = document.getElementById('console-output');
+            const statusEl = document.getElementById('console-status');
+            const tipCard = document.getElementById('mentor-tip-card');
+            const successCard = document.getElementById('step-success-card');
+
+            if (result.valid) {
+                // Ocultar tip de error y mostrar éxito
+                tipCard.classList.add('hidden');
+                successCard.classList.remove('hidden');
+                document.getElementById('step-success-message').textContent = result.successMsg;
+
+                statusEl.textContent = 'EXIT CODE 0 (OK)';
+                statusEl.className = 'text-[11px] font-mono font-bold text-emerald-400';
+                consoleEl.innerHTML = `<span class="text-emerald-300">${escapeHtml(result.consoleOutput)}</span>`;
+
+                if (!state.completedSteps.includes(step.id)) {
+                    state.completedSteps.push(step.id);
+                }
+                renderStepper();
+                renderProjectTree();
+            } else {
+                // Incrementar contador de errores y desplegar Tip del Mentor
+                state.errorsCount++;
+                document.getElementById('header-errors-count').textContent = state.errorsCount;
+
+                successCard.classList.add('hidden');
+                tipCard.classList.remove('hidden');
+                document.getElementById('mentor-tip-error-summary').textContent = `⚠️ ${result.errorSummary}`;
+                document.getElementById('mentor-tip-advice').textContent = result.tip;
+
+                statusEl.textContent = 'ERROR DETECTADO';
+                statusEl.className = 'text-[11px] font-mono font-bold text-rose-400';
+                consoleEl.innerHTML = `<span class="text-rose-400">${escapeHtml(result.consoleOutput)}</span>`;
+            }
+
+            saveStateToStorage();
+        }
+
+        function nextStep() {
+            if (state.currentStepIndex < STEPS.length - 1) {
+                state.currentStepIndex++;
+                saveStateToStorage();
+                renderAll();
+            }
+        }
+
+        function toggleExtraHint() {
+            const box = document.getElementById('extra-hint-box');
+            box.classList.toggle('hidden');
+        }
+
+        function clearEditor() {
+            const textarea = document.getElementById('code-input');
+            textarea.value = '';
+            updateLineNumbers();
+            textarea.focus();
+        }
+
+        // =========================================================================
+        // SIMULADOR VISUAL DE DJANGO REST FRAMEWORK BROWSABLE API (FASE 4.2)
+        // =========================================================================
+        function onHttpMethodChange() {
+            const method = document.getElementById('http-method').value;
+            const endpointInput = document.getElementById('http-endpoint');
+            const payloadContainer = document.getElementById('http-payload-container');
+
+            if (method === 'POST' || method === 'GET') {
+                endpointInput.value = '/api/peliculas/';
+            } else if (method === 'PUT' || method === 'DELETE') {
+                const targetId = state.dbMovies.length > 0 ? state.dbMovies[0].id : 1;
+                endpointInput.value = `/api/peliculas/${targetId}/`;
+            }
+
+            if (method === 'GET' || method === 'DELETE') {
+                payloadContainer.classList.add('opacity-50');
+            } else {
+                payloadContainer.classList.remove('opacity-50');
+            }
+        }
+
+        function fillSampleMovie(preset) {
+            const bodyEl = document.getElementById('http-json-body');
+            if (preset === 'matrix') {
+                bodyEl.value = JSON.stringify({
+                    titulo: "Matrix",
+                    director: "Lana y Lilly Wachowski",
+                    anio_estreno: 1999,
+                    genero: "Ciencia Ficcion",
+                    sinopsis: "Un programador descubre la verdadera naturaleza de su realidad."
+                }, null, 4);
+            } else {
+                bodyEl.value = JSON.stringify({
+                    titulo: "Inception",
+                    director: "Christopher Nolan",
+                    anio_estreno: 2010,
+                    genero: "Ciencia Ficcion",
+                    sinopsis: "Un ladrón roba secretos corporativos a través del uso de la tecnología de compartir sueños."
+                }, null, 4);
+            }
+        }
+
+        function sendSimulatedHttpRequest() {
+            const method = document.getElementById('http-method').value;
+            const endpoint = document.getElementById('http-endpoint').value.trim();
+            const rawBody = document.getElementById('http-json-body').value.trim();
+            const statusBadge = document.getElementById('http-response-status');
+            const responseBodyEl = document.getElementById('http-response-body');
+            const tipCard = document.getElementById('mentor-tip-card');
+
+            state.attemptsCount++;
+            tipCard.classList.add('hidden');
+
+            // Validar ruta base
+            if (!endpoint.startsWith('/api/peliculas')) {
+                registerApiError(
+                    '404 Not Found: Ruta inválida.',
+                    'Asegúrate de apuntar al endpoint configurado en tu DefaultRouter: /api/peliculas/ o /api/peliculas/<id>/.',
+                    'HTTP 404 Not Found',
+                    { detail: "Not found." }
+                );
+                return;
+            }
+
+            // Extraer ID si es ruta de detalle /api/peliculas/1/
+            const detailMatch = endpoint.match(/^\/api\/peliculas\/(\d+)\/?$/);
+            const isListEndpoint = /^\/api\/peliculas\/?$/.test(endpoint);
+
+            if (!detailMatch && !isListEndpoint) {
+                registerApiError(
+                    '404 Not Found: Formato de URL incorrecto.',
+                    'Usa /api/peliculas/ para colecciones (GET, POST) o /api/peliculas/1/ (con ID numérico) para un recurso individual (PUT, DELETE).',
+                    'HTTP 404 Not Found',
+                    { detail: "Not found." }
+                );
+                return;
+            }
+
+            // --- MÉTODO GET ---
+            if (method === 'GET') {
+                if (isListEndpoint) {
+                    setHttpResponse('HTTP 200 OK', 'emerald', state.dbMovies);
+                    state.crudTested.GET = true;
+                } else {
+                    const id = parseInt(detailMatch[1], 10);
+                    const movie = state.dbMovies.find(m => m.id === id);
+                    if (!movie) {
+                        registerApiError(
+                            `404 Not Found: No existe Pelicula con id=${id}.`,
+                            'Primero crea una película con POST o consulta un ID existente en la tabla SQLite inferior.',
+                            'HTTP 404 Not Found',
+                            { detail: "No Pelicula matches the given query." }
+                        );
+                        return;
+                    }
+                    setHttpResponse('HTTP 200 OK', 'emerald', movie);
+                    state.crudTested.GET = true;
+                }
+            }
+
+            // --- MÉTODO POST ---
+            else if (method === 'POST') {
+                if (!isListEndpoint) {
+                    registerApiError(
+                        '405 Method Not Allowed: No puedes hacer POST a un ID específico.',
+                        'Para crear una nueva película, envía la petición POST a la ruta colección: /api/peliculas/',
+                        'HTTP 405 Method Not Allowed',
+                        { detail: 'Method "POST" not allowed.' }
+                    );
+                    return;
+                }
+                const parsed = parseAndValidateMovieJson(rawBody);
+                if (!parsed.ok) {
+                    registerApiError(parsed.summary, parsed.tip, 'HTTP 400 Bad Request', parsed.errors);
+                    return;
+                }
+                const newMovie = {
+                    id: state.nextMovieId++,
+                    ...parsed.data
+                };
+                state.dbMovies.push(newMovie);
+                setHttpResponse('HTTP 201 Created', 'emerald', newMovie);
+                state.crudTested.POST = true;
+            }
+
+            // --- MÉTODO PUT ---
+            else if (method === 'PUT') {
+                if (!detailMatch) {
+                    registerApiError(
+                        '405 Method Not Allowed: PUT requiere el ID de la película en la URL.',
+                        'Para actualizar una película existente, cambia la URL a /api/peliculas/1/ (indicando el ID del registro).',
+                        'HTTP 405 Method Not Allowed',
+                        { detail: 'Method "PUT" not allowed.' }
+                    );
+                    return;
+                }
+                const id = parseInt(detailMatch[1], 10);
+                const idx = state.dbMovies.findIndex(m => m.id === id);
+                if (idx === -1) {
+                    registerApiError(
+                        `404 Not Found: No existe Pelicula con id=${id} para actualizar.`,
+                        'Verifica en la tabla SQLite qué ID existe actualmente (o crea primero una película con POST).',
+                        'HTTP 404 Not Found',
+                        { detail: "No Pelicula matches the given query." }
+                    );
+                    return;
+                }
+                const parsed = parseAndValidateMovieJson(rawBody);
+                if (!parsed.ok) {
+                    registerApiError(parsed.summary, parsed.tip, 'HTTP 400 Bad Request', parsed.errors);
+                    return;
+                }
+                state.dbMovies[idx] = { id, ...parsed.data };
+                setHttpResponse('HTTP 200 OK', 'emerald', state.dbMovies[idx]);
+                state.crudTested.PUT = true;
+            }
+
+            // --- MÉTODO DELETE ---
+            else if (method === 'DELETE') {
+                if (!detailMatch) {
+                    registerApiError(
+                        '405 Method Not Allowed: DELETE requiere el ID de la película en la URL.',
+                        'Para eliminar un registro, especifica su ID en la ruta: /api/peliculas/1/',
+                        'HTTP 405 Method Not Allowed',
+                        { detail: 'Method "DELETE" not allowed.' }
+                    );
+                    return;
+                }
+                const id = parseInt(detailMatch[1], 10);
+                const idx = state.dbMovies.findIndex(m => m.id === id);
+                if (idx === -1) {
+                    registerApiError(
+                        `404 Not Found: No existe Pelicula con id=${id} para eliminar.`,
+                        'Revisa el ID disponible en la tabla SQLite inferior (o crea una película nueva con POST si ya la eliminaste).',
+                        'HTTP 404 Not Found',
+                        { detail: "No Pelicula matches the given query." }
+                    );
+                    return;
+                }
+                state.dbMovies.splice(idx, 1);
+                setHttpResponse('HTTP 204 No Content', 'cyan', { status: '204 No Content — Película eliminada correctamente de la base de datos.' });
+                state.crudTested.DELETE = true;
+            }
+
+            renderCrudBadges();
+            renderDbView();
+            saveStateToStorage();
+
+            // Verificar si completó los 4 métodos CRUD
+            if (state.crudTested.POST && state.crudTested.GET && state.crudTested.PUT && state.crudTested.DELETE) {
+                if (!state.completedSteps.includes('4.2')) {
+                    state.completedSteps.push('4.2');
+                    saveStateToStorage();
+                }
+                const successCard = document.getElementById('step-success-card');
+                successCard.classList.remove('hidden');
+                document.getElementById('step-success-message').textContent = '¡Probaste exitosamente POST (201), GET (200), PUT (200) y DELETE (204) en tu API REST!';
+                const nextBtn = document.getElementById('btn-next-step');
+                nextBtn.innerHTML = '<span>Finalizar Simulador y Ver Logros</span> <i class="fa-solid fa-trophy"></i>';
+                nextBtn.onclick = () => showCompletionScreen();
+            }
+        }
+
+        function parseAndValidateMovieJson(rawBody) {
+            let data;
+            try {
+                data = JSON.parse(rawBody);
+            } catch (e) {
+                return {
+                    ok: false,
+                    summary: '400 Bad Request: Error de sintaxis JSON.',
+                    tip: 'Revisa que todas las claves y textos usen comillas dobles (") y no haya comas sobrantes al final del objeto JSON.',
+                    errors: { detail: 'JSON parse error - Expecting property name enclosed in double quotes.' }
+                };
+            }
+
+            const required = ['titulo', 'director', 'anio_estreno', 'genero', 'sinopsis'];
+            const errors = {};
+            for (const field of required) {
+                if (data[field] === undefined || data[field] === null || String(data[field]).trim() === '') {
+                    errors[field] = ['Este campo es requerido.'];
+                }
+            }
+            if (data.anio_estreno !== undefined && typeof data.anio_estreno !== 'number') {
+                errors.anio_estreno = ['Se requiere un número entero válido (IntegerField).'];
+            }
+
+            if (Object.keys(errors).length > 0) {
+                return {
+                    ok: false,
+                    summary: '400 Bad Request: PeliculaSerializer rechazó los datos.',
+                    tip: 'El serializador valida todos los campos del modelo (titulo, director, anio_estreno como entero, genero y sinopsis). Completa los campos marcados en la respuesta 400.',
+                    errors
+                };
+            }
+
+            return {
+                ok: true,
+                data: {
+                    titulo: String(data.titulo).trim(),
+                    director: String(data.director).trim(),
+                    anio_estreno: parseInt(data.anio_estreno, 10),
+                    genero: String(data.genero).trim(),
+                    sinopsis: String(data.sinopsis).trim()
+                }
+            };
+        }
+
+        function setHttpResponse(statusText, color, bodyObj) {
+            const badge = document.getElementById('http-response-status');
+            const bodyEl = document.getElementById('http-response-body');
+            badge.textContent = statusText;
+            if (color === 'emerald') {
+                badge.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                bodyEl.className = 'font-mono text-xs text-emerald-300 bg-slate-950/90 border border-slate-800/80 rounded-xl p-3.5 overflow-x-auto max-h-[230px] leading-relaxed';
+            } else if (color === 'cyan') {
+                badge.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                bodyEl.className = 'font-mono text-xs text-cyan-300 bg-slate-950/90 border border-slate-800/80 rounded-xl p-3.5 overflow-x-auto max-h-[230px] leading-relaxed';
+            } else {
+                badge.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                bodyEl.className = 'font-mono text-xs text-rose-300 bg-slate-950/90 border border-slate-800/80 rounded-xl p-3.5 overflow-x-auto max-h-[230px] leading-relaxed';
+            }
+            bodyEl.textContent = JSON.stringify(bodyObj, null, 4);
+        }
+
+        function registerApiError(summary, tip, httpStatus, bodyObj) {
+            state.errorsCount++;
+            document.getElementById('header-errors-count').textContent = state.errorsCount;
+            setHttpResponse(httpStatus, 'rose', bodyObj);
+
+            const tipCard = document.getElementById('mentor-tip-card');
+            tipCard.classList.remove('hidden');
+            document.getElementById('mentor-tip-error-summary').textContent = `⚠️ ${summary}`;
+            document.getElementById('mentor-tip-advice').textContent = tip;
+            saveStateToStorage();
+        }
+
+        function renderCrudBadges() {
+            ['POST', 'GET', 'PUT', 'DELETE'].forEach(m => {
+                const badge = document.getElementById(`crud-badge-${m}`);
+                if (state.crudTested[m]) {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 font-mono font-bold';
+                    badge.innerHTML = `✓ ${m}`;
+                }
+            });
+        }
+
+        function renderDbView() {
+            const dbView = document.getElementById('db-records-view');
+            document.getElementById('db-count').textContent = `${state.dbMovies.length} registro(s)`;
+            if (state.dbMovies.length === 0) {
+                dbView.innerHTML = '<span class="text-slate-500">Tabla vacía (0 filas). Usa POST /api/peliculas/ para insertar una película.</span>';
+                return;
+            }
+            dbView.innerHTML = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-slate-400">
+                            <th class="py-1.5 px-2">id</th>
+                            <th class="py-1.5 px-2">titulo</th>
+                            <th class="py-1.5 px-2">director</th>
+                            <th class="py-1.5 px-2">anio_estreno</th>
+                            <th class="py-1.5 px-2">genero</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60 text-slate-200">
+                        ${state.dbMovies.map(m => `
+                            <tr>
+                                <td class="py-1.5 px-2 text-emerald-400 font-bold">${m.id}</td>
+                                <td class="py-1.5 px-2">${escapeHtml(m.titulo)}</td>
+                                <td class="py-1.5 px-2">${escapeHtml(m.director)}</td>
+                                <td class="py-1.5 px-2">${m.anio_estreno}</td>
+                                <td class="py-1.5 px-2">${escapeHtml(m.genero)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // PANTALLA FINAL Y DESCARGAS
+        function showCompletionScreen() {
+            document.getElementById('main-workspace').classList.add('hidden');
+            document.getElementById('completion-screen').classList.remove('hidden');
+            document.getElementById('global-progress-bar').style.width = '100%';
+            document.getElementById('final-attempts').textContent = state.attemptsCount;
+            document.getElementById('final-errors').textContent = state.errorsCount;
+            renderStepper();
+        }
+
+        function downloadGeneratedProject() {
+            const content = `# ==========================================================
+# CÓDIGO COMPLETO GENERADO EN DRF STUDIO (PROYECTO: cine_api)
+# ==========================================================
+
+# 1. Comandos de terminal:
+# python -m venv venv
+# source venv/bin/activate
+# pip install django djangorestframework
+# django-admin startproject cine_api
+# cd cine_api
+# python manage.py startapp peliculas
+
+# 2. cine_api/settings.py (Fragmento INSTALLED_APPS):
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'rest_framework',
+    'peliculas',
+]
+
+# 3. peliculas/models.py:
+from django.db import models
+
+class Pelicula(models.Model):
+    titulo = models.CharField(max_length=150)
+    director = models.CharField(max_length=100)
+    anio_estreno = models.IntegerField()
+    genero = models.CharField(max_length=50)
+    sinopsis = models.TextField()
+
+    def __str__(self):
+        return self.titulo
+
+# 4. peliculas/serializers.py:
+from rest_framework import serializers
+from .models import Pelicula
+
+class PeliculaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pelicula
+        fields = '__all__'
+
+# 5. peliculas/views.py:
+from rest_framework import viewsets
+from .models import Pelicula
+from .serializers import PeliculaSerializer
+
+class PeliculaViewSet(viewsets.ModelViewSet):
+    queryset = Pelicula.objects.all()
+    serializer_class = PeliculaSerializer
+
+# 6. cine_api/urls.py:
+from django.contrib import admin
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from peliculas.views import PeliculaViewSet
+
+router = DefaultRouter()
+router.register(r'peliculas', PeliculaViewSet)
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/', include(router.urls)),
+]
+`;
+            triggerDownload('cine_api_proyecto_drf.txt', content, 'text/plain;charset=utf-8');
+        }
+
+        function downloadCertificate() {
+            const dateStr = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+            const certHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Certificado de Finalización - DRF Studio</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+  .card { border: 3px solid #10b981; border-radius: 20px; padding: 48px; max-width: 720px; text-align: center; background: #1e293b; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
+  h1 { color: #34d399; font-size: 32px; margin-bottom: 8px; }
+  p { color: #cbd5e1; line-height: 1.6; }
+  .badge { display: inline-block; background: rgba(16,185,129,0.15); color: #6ee7b7; padding: 6px 16px; border-radius: 999px; font-weight: bold; font-size: 13px; margin-bottom: 20px; }
+  .stats { margin-top: 28px; font-size: 14px; color: #94a3b8; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">CERTIFICADO DE LOGRO PRÁCTICO</div>
+    <h1>Desarrollo de APIs con Django REST Framework</h1>
+    <p>Se certifica que el estudiante completó satisfactoriamente las <strong>4 Fases Prácticas</strong> de construcción, modelado, serialización, enrutamiento y pruebas HTTP CRUD del proyecto <strong>cine_api</strong>.</p>
+    <div class="stats">
+      Fecha de emisión: ${dateStr} • Ejecuciones realizadas: ${state.attemptsCount} • Errores resueltos: ${state.errorsCount}
+    </div>
+  </div>
+</body>
+</html>`;
+            triggerDownload('Certificado_DRF_Studio.html', certHtml, 'text/html;charset=utf-8');
+        }
+
+        function triggerDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // MODAL Y REINICIO
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function resetSimulatorConfirmed() {
+            localStorage.removeItem('drf_studio_state_v1');
+            state = {
+                currentStepIndex: 0,
+                completedSteps: [],
+                attemptsCount: 0,
+                errorsCount: 0,
+                dbMovies: [],
+                nextMovieId: 1,
+                crudTested: { POST: false, GET: false, PUT: false, DELETE: false }
+            };
+            closeResetModal();
+            // Restaurar botón de siguiente paso si fue modificado en 4.2
+            const nextBtn = document.getElementById('btn-next-step');
+            nextBtn.innerHTML = '<span>Continuar al siguiente paso</span> <i class="fa-solid fa-arrow-right"></i>';
+            nextBtn.onclick = () => nextStep();
+            renderAll();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+    </script>
+</body>
+</html>
